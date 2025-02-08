@@ -34,10 +34,12 @@ env = environ.Env(
     POSTGRES_PASSWORD=str,
     POSTGRES_HOST=str,
     POSTGRES_PORT=(int, 5432),
-    CORS_ALLOWED_ORIGINS=list,
-    CSRF_TRUSTED_ORIGINS=list,  # https://gidd-idmc.dev.datafriendlyspace.org
     TIME_ZONE=(str, 'Asia/Kathmandu'),
     APP_DOMAIN=(str, 'http://localhost:7000'),
+    # Django Cookie
+    SESSION_COOKIE_DOMAIN=str,  # .tools.idmdb.org
+    CSRF_COOKIE_DOMAIN=str,   # .tools.idmdb.org
+    CSRF_USE_SESSIONS=(bool, False),
     # Static, Media configs
     DJANGO_STATIC_URL=(str, '/static/'),
     DJANGO_MEDIA_URL=(str, '/media/'),
@@ -75,7 +77,6 @@ env = environ.Env(
 GIDD_ENVIRONMENT = env('GIDD_ENVIRONMENT')
 APP_DOMAIN = env('APP_DOMAIN')
 
-CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS')
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env('SECRET_KEY')
 
@@ -132,11 +133,11 @@ MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
-    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.locale.LocaleMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -243,10 +244,45 @@ else:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS')
+GIDD_TRUSTED_ORIGINS = [
+    # Localhost
+    "http://localhost:3081",
+    "http://127.0.0.1:3081",
+
+    # IDMC Website Components - Prod/Staging
+    'https://preview-website-components.idmcdb.org',
+    'https://release-website-components.idmcdb.org',
+
+    # IDMC Website - Prod
+    'https://www.internal-displacement.org',
+
+    # IDMC Website - Staging: https://idmc-dfs-dev.slack.com/archives/C05TDRZCQ9W/p1704090909962969
+    'https://staging.internal-displacement.org',
+    'https://newdev.internal-displacement.org',
+    'https://www.newdev.internal-displacement.org',
+
+    'https://uat.internal-displacement.org',
+    'https://develop.internal-displacement.org',
+]
+# Security Header configuration
+SESSION_COOKIE_NAME = f'gidd-{GIDD_ENVIRONMENT}-sessionid'
+CSRF_COOKIE_NAME = f'gidd-{GIDD_ENVIRONMENT}-csrftoken'
+
+# https://docs.djangoproject.com/en/3.2/ref/settings/#std:setting-CSRF_USE_SESSIONS
+CSRF_USE_SESSIONS = env('CSRF_USE_SESSIONS', 'False')
+# https://docs.djangoproject.com/en/3.2/ref/settings/#std:setting-SESSION_COOKIE_DOMAIN
+SESSION_COOKIE_DOMAIN = env('SESSION_COOKIE_DOMAIN')
+# https://docs.djangoproject.com/en/3.2/ref/settings/#csrf-cookie-domain
+CSRF_COOKIE_DOMAIN = env('CSRF_COOKIE_DOMAIN')
+CSRF_TRUSTED_ORIGINS = GIDD_TRUSTED_ORIGINS
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_URLS_REGEX = r'(^/api/.*$)|(^/media/.*$)|(^/graphql/$)'
+
+CORS_ORIGIN_WHITELIST = GIDD_TRUSTED_ORIGINS
+
+CORS_ALLOWED_ORIGINS = GIDD_TRUSTED_ORIGINS
+
 CORS_ALLOW_METHODS = (
     'DELETE',
     'GET',
@@ -255,6 +291,7 @@ CORS_ALLOW_METHODS = (
     'POST',
     'PUT',
 )
+
 CORS_ALLOW_HEADERS = (
     'accept',
     'accept-encoding',
@@ -267,6 +304,7 @@ CORS_ALLOW_HEADERS = (
     'x-csrftoken',
     'x-requested-with',
     'sentry-trace',
+    'baggage',
 )
 
 REST_FRAMEWORK = {
