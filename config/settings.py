@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 import os
 import sys
 import environ
+from urllib.parse import urlparse
 from pathlib import Path
 from django.utils.translation import gettext_lazy
 from config import sentry
@@ -48,6 +49,7 @@ env = environ.Env(
     DJANGO_MEDIA_ROOT=(str, os.path.join(BASE_DIR, "media")),
     # S3 bucket settings
     ENABLE_AWS_BUCKET=(bool, False),
+    AWS_S3_ENDPOINT_URL=(str, None),
     AWS_S3_ACCESS_KEY_ID=(str, None),
     AWS_S3_SECRET_ACCESS_KEY=(str, None),
     AWS_STORAGE_BUCKET_NAME=(str, ''),
@@ -231,6 +233,8 @@ if env('ENABLE_AWS_BUCKET'):
     AWS_S3_OBJECT_PARAMETERS = {
         'CacheControl': 'max-age=86400',
     }
+    if AWS_S3_ENDPOINT_URL := env('AWS_S3_ENDPOINT_URL'):
+        AWS_S3_CUSTOM_DOMAIN = f"{urlparse(AWS_S3_ENDPOINT_URL).netloc}/{AWS_STORAGE_BUCKET_NAME}"
     STATIC_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
     MEDIA_URL = f"https://{AWS_S3_CUSTOM_DOMAIN}/"
     TINYMCE_JS_URL = f'https://{AWS_S3_CUSTOM_DOMAIN}/tinymce/tinymce.min.js'
