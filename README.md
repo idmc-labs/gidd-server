@@ -3,9 +3,9 @@
 ## Run development server:
 Clone project form git and go to project directory
 
-Copy .env.default file to .env and override there.
+Create .env file to overwrite `docker-compose.yml` default configuration and additional configuration defined in `config/settings.py`
 ```bash
-cp .env.default .env
+touch .env
 ```
 
 Build and run docker
