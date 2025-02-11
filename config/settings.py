@@ -40,6 +40,7 @@ env = environ.Env(
     SESSION_COOKIE_DOMAIN=str,  # .tools.idmdb.org
     CSRF_COOKIE_DOMAIN=str,   # .tools.idmdb.org
     CSRF_USE_SESSIONS=(bool, False),
+    ADDITIONAL_TRUSTED_ORIGINS=(list, []),
     # Static, Media configs
     DJANGO_STATIC_URL=(str, '/static/'),
     DJANGO_MEDIA_URL=(str, '/media/'),
@@ -263,7 +264,12 @@ GIDD_TRUSTED_ORIGINS = [
 
     'https://uat.internal-displacement.org',
     'https://develop.internal-displacement.org',
+
+    *env('ADDITIONAL_TRUSTED_ORIGINS'),
 ]
+
+CSRF_TRUSTED_ORIGINS = CORS_ORIGIN_WHITELIST = CORS_ALLOWED_ORIGINS = GIDD_TRUSTED_ORIGINS
+
 # Security Header configuration
 SESSION_COOKIE_NAME = f'gidd-{GIDD_ENVIRONMENT}-sessionid'
 CSRF_COOKIE_NAME = f'gidd-{GIDD_ENVIRONMENT}-csrftoken'
@@ -274,14 +280,9 @@ CSRF_USE_SESSIONS = env('CSRF_USE_SESSIONS', 'False')
 SESSION_COOKIE_DOMAIN = env('SESSION_COOKIE_DOMAIN')
 # https://docs.djangoproject.com/en/3.2/ref/settings/#csrf-cookie-domain
 CSRF_COOKIE_DOMAIN = env('CSRF_COOKIE_DOMAIN')
-CSRF_TRUSTED_ORIGINS = GIDD_TRUSTED_ORIGINS
 
 CORS_ALLOW_CREDENTIALS = True
 CORS_URLS_REGEX = r'(^/api/.*$)|(^/media/.*$)|(^/graphql/$)'
-
-CORS_ORIGIN_WHITELIST = GIDD_TRUSTED_ORIGINS
-
-CORS_ALLOWED_ORIGINS = GIDD_TRUSTED_ORIGINS
 
 CORS_ALLOW_METHODS = (
     'DELETE',
