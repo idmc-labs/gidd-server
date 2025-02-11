@@ -7,9 +7,12 @@ on:
     branches:
       - develop
 
+env:
+  COMPOSE_FILE: docker-compose.yml:gh-docker-compose.yml
+
 jobs:
   pre_commit_checks:
-    name: 🚴 Pre-Commit checks 🚴
+    name: Pre-Commit checks
     runs-on: ubuntu-latest
 
     steps:
@@ -24,7 +27,7 @@ jobs:
       - uses: pre-commit/action@main
 
   test:
-    name: 🚴 Checks & Test 🚴
+    name: Checks & Test
     runs-on: ubuntu-latest
 
     steps:
@@ -49,13 +52,14 @@ jobs:
         env:
           DOCKER_IMAGE_SERVER: idmc-labs/gidd-server:latest
         run: |
-          docker compose -f gh-docker-compose.yml run --rm server ls
+          touch .env
+          docker compose run --rm server ls
 
       - name: 🕮 Validate if there are no pending django migrations.
         env:
           DOCKER_IMAGE_SERVER: idmc-labs/gidd-server:latest
         run: |
-          docker compose -f gh-docker-compose.yml run --rm server python3 manage.py makemigrations --check --dry-run || {
+          docker compose run --rm server python3 manage.py makemigrations --check --dry-run || {
             echo 'There are some changes to be reflected in the migration. Make sure to run makemigrations';
             exit 1;
           }
@@ -71,10 +75,10 @@ jobs:
         env:
           DOCKER_IMAGE_SERVER: idmc-labs/gidd-server:latest
         run: |
-          docker compose -f gh-docker-compose.yml run --rm server ./manage.py test --keepdb -v 2 config.tests.FakeTest.test_fake
+          docker compose run --rm server ./manage.py test --keepdb -v 2 config.tests.FakeTest.test_fake
 
       - name: 🤞 Run Test 🧪
         env:
           DOCKER_IMAGE_SERVER: idmc-labs/gidd-server:latest
         run: |
-          docker compose -f gh-docker-compose.yml run --rm server pytest -ra --reuse-db -v --durations=10
+          docker compose run --rm server pytest -ra --reuse-db -v --durations=10
