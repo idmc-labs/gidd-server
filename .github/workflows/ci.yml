@@ -9,6 +9,8 @@ on:
 
 env:
   COMPOSE_FILE: docker-compose.yml:gh-docker-compose.yml
+  # FIXME: Remove me after docker compose skips this error with value in gh-docker-compose.yml https://github.com/docker/compose/issues/11925
+  SECRET_KEY: "XXXXXXXXXXXXXXXXXXXXXXXXXX"
 
 jobs:
   pre_commit_checks:
