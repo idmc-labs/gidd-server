@@ -130,6 +130,12 @@ INSTALLED_APPS = [
     'tinymce',
     'storages',
     'reversion',
+    # External - Health-check
+    'health_check',  # required
+    'health_check.db',  # stock Django health checkers
+    'health_check.cache',
+    'health_check.storage',
+    'health_check.contrib.migrations',
 ] + LOCAL_APPS
 
 MIDDLEWARE = [

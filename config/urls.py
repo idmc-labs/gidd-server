@@ -51,6 +51,7 @@ urlpatterns = [
         ),
         name='password_reset_confirm'
     ),
+    path('health-check/', include('health_check.urls')),
 ]
 # Enable graphiql in development server only
 if settings.DEBUG:
