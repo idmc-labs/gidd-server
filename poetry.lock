@@ -543,19 +543,20 @@ tornado = ["tornado (>=0.2)"]
 
 [[package]]
 name = "html-sanitizer"
-version = "1.9.3"
+version = "2.5.0"
 description = "HTML sanitizer"
 optional = false
-python-versions = ">=3.6"
+python-versions = ">=3.8"
 groups = ["main"]
 files = [
-    {file = "html_sanitizer-1.9.3-py3-none-any.whl", hash = "sha256:a2e084d0963f38116ba140e8992280acc78874044cf288f037f2ec4ba586ebe6"},
-    {file = "html_sanitizer-1.9.3.tar.gz", hash = "sha256:125c5e09b154cab598b6c11731902dcbdd9d0ede72311814ee040fe6ddef82e0"},
+    {file = "html_sanitizer-2.5.0-py3-none-any.whl", hash = "sha256:34f24316ebce9f4f3488e7e24de09ae85aff3045448fb00ebc36a464190af8ce"},
+    {file = "html_sanitizer-2.5.0.tar.gz", hash = "sha256:8878c2383070e8a5023814d621e4133d15f8c013ec9a5619be280739d56d6ec5"},
 ]
 
 [package.dependencies]
 beautifulsoup4 = "*"
-lxml = ">=4.6.5"
+lxml = ">=5.2"
+lxml-html-clean = ">=0.4"
 
 [[package]]
 name = "icdiff"
@@ -822,6 +823,21 @@ html-clean = ["lxml_html_clean"]
 html5 = ["html5lib"]
 htmlsoup = ["BeautifulSoup4"]
 source = ["Cython (>=3.0.11,<3.1.0)"]
+
+[[package]]
+name = "lxml-html-clean"
+version = "0.4.1"
+description = "HTML cleaner from lxml project"
+optional = false
+python-versions = "*"
+groups = ["main"]
+files = [
+    {file = "lxml_html_clean-0.4.1-py3-none-any.whl", hash = "sha256:b704f2757e61d793b1c08bf5ad69e4c0b68d6696f4c3c1429982caf90050bcaf"},
+    {file = "lxml_html_clean-0.4.1.tar.gz", hash = "sha256:40c838bbcf1fc72ba4ce811fbb3135913017b27820d7c16e8bc412ae1d8bc00b"},
+]
+
+[package.dependencies]
+lxml = "*"
 
 [[package]]
 name = "matplotlib-inline"
@@ -1599,4 +1615,4 @@ files = [
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.8"
-content-hash = "e609dc6bffef6346d7beb9f3b1565f46f0ddf5b601bf146fa502b1ccfc4221bb"
+content-hash = "20cd5ef61b5219f17801b02918753b6326ce06d9004a37b993662cb7c711841b"
