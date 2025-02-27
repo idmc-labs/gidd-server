@@ -2,7 +2,7 @@ FROM python:3.10-buster
 
 LABEL maintainer="dev@togglecorp.com"
 
-ENV PYTHONUNBUFFERED 1
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /code
 
@@ -15,7 +15,7 @@ RUN apt-get update -y && \
 COPY pyproject.toml poetry.lock /code/
 
 # Upgrade pip and install python packages for code
-RUN pip install --upgrade --no-cache-dir pip poetry \
+RUN pip install --upgrade --no-cache-dir pip "poetry>=2.1,<2.2" \
     && poetry --version \
     # Configure to use system instead of virtualenvs
     && poetry config virtualenvs.create false \

@@ -17,6 +17,7 @@ from pathlib import Path
 from django.utils.translation import gettext_lazy
 from config import sentry
 
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 APPS_DIR = os.path.join(BASE_DIR, 'apps')
@@ -100,7 +101,11 @@ TESTING = any([
 ]) or env('PYTEST_XDIST_WORKER') is not None
 
 
-ALLOWED_HOSTS = ['server', *env.list('DJANGO_ALLOWED_HOST')]
+ALLOWED_HOSTS = [
+    'server',
+    *env.list('DJANGO_ALLOWED_HOST'),
+    urlparse(APP_DOMAIN).hostname,
+]
 
 HCAPTCHA_SECRET = env('HCAPTCHA_SECRET')
 
@@ -130,6 +135,12 @@ INSTALLED_APPS = [
     'tinymce',
     'storages',
     'reversion',
+    # External - Health-check
+    'health_check',  # required
+    'health_check.db',  # stock Django health checkers
+    'health_check.cache',
+    'health_check.storage',
+    'health_check.contrib.migrations',
 ] + LOCAL_APPS
 
 MIDDLEWARE = [
@@ -270,6 +281,7 @@ GIDD_TRUSTED_ORIGINS = [
     'https://develop.internal-displacement.org',
 
     *env('ADDITIONAL_TRUSTED_ORIGINS'),
+    APP_DOMAIN,
 ]
 
 CSRF_TRUSTED_ORIGINS = CORS_ORIGIN_WHITELIST = CORS_ALLOWED_ORIGINS = GIDD_TRUSTED_ORIGINS

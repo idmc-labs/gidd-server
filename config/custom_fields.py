@@ -1,5 +1,5 @@
 from django.conf import settings
-from html_sanitizer import Sanitizer
+from html_sanitizer.sanitizer import Sanitizer
 from modeltranslation.utils import build_localized_fieldname
 
 
