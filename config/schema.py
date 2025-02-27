@@ -35,10 +35,11 @@ class Schema(strawberry.Schema):
         if not settings.SENTRY_ENABLED:
             return execute_func(*args, **kwargs)
         operation_name = kwargs.get("operation_name")
-        with sentry_sdk.configure_scope() as scope:
-            scope.set_tag("kind", operation_name)
-            scope.transaction.name = operation_name
-            return execute_func(*args, **kwargs)
+        scope = sentry_sdk.get_current_scope()
+        scope.set_tag("kind", operation_name)
+        # TODO: add operation_type as well
+        scope.set_transaction_name(f"GraphQL/{operation_name}")
+        return execute_func(*args, **kwargs)
 
     def execute_sync(self, *args, **kwargs) -> ExecutionResult:
         return self._scope_with_sentry(super().execute_sync, *args, **kwargs)

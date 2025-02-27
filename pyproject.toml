@@ -3,13 +3,14 @@ name = "gidd-server"
 version = "1.0"
 description = "GIDD server"
 authors = ["dev <dev.togglecorp.com>"]
+package-mode = false
 
 [tool.poetry.dependencies]
 python = "^3.8"
 Django = "^4.1.3"
 django-environ = "^0.8.1"
 psycopg2 = "^2.9.3"
-django-cors-headers = "==3.7.0"
+django-cors-headers = "4.3.1"
 strawberry-graphql = "^0.138"
 strawberry-django-plus = "^1.28.6"
 djangorestframework = "^3.13.1"
@@ -25,12 +26,13 @@ boto3 = "^1.22.13"
 starlette = "^0.20.0"
 Shapely = "^1.8.2"
 django-modeltranslation = "^0.18.5"
-sentry-sdk = "^1.10.1"
+sentry-sdk = "2.21.0"
 polib = "^1.1.1"
-html-sanitizer = "^1.9.3"
+html-sanitizer = "^2.5.0"
 django-ses = "^3.3.0"
+django-health-check = "*"
 
-[tool.poetry.dev-dependencies]
+[tool.poetry.group.dev.dependencies]
 ipython = "*"
 pytest-profiling = "*"
 pytest-ordering = "*"
@@ -40,3 +42,34 @@ pytest-icdiff = "*"
 [build-system]
 requires = ["poetry-core>=1.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+# [tool.black]
+# line-length = 130
+# target-version = ['py39']
+# include = '\.pyi?$'
+# exclude = '''
+# /(
+#     \.git
+#   | \.tox
+#   | \.venv
+#   | \.db
+#   | _build
+#   | buck-out
+#   | build
+#   | dist
+#   | docs
+# )/
+# '''
+# # NOTE: Update in .pre-commit-config.yaml as well
+# extend-exclude = "^.*\\b(migrations)\\b.*$ (__pycache__|.+/+.+/+migrations/+.*)"
+
+# [tool.isort]
+# profile = "black"
+# multi_line_output = 3
+# # NOTE: Update in .pre-commit-config.yaml as well
+# skip = [
+#     "**/__pycache__",
+#     ".venv/",
+#     "legacy/",
+#     "**/migrations/*.py",
+# ]
