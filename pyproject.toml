@@ -1,75 +1,57 @@
-[tool.poetry]
+[project]
 name = "gidd-server"
-version = "1.0"
+version = "1.0"  # managed by release.sh
 description = "GIDD server"
-authors = ["dev <dev.togglecorp.com>"]
-package-mode = false
+authors = [
+  {name = "dev", email = "dev@togglecorp.com"},
+]
+readme = "README.md"
+requires-python = "~=3.10.0"
 
-[tool.poetry.dependencies]
-python = "^3.8"
-Django = "^4.1.3"
-django-environ = "^0.8.1"
-psycopg2 = "^2.9.3"
-django-cors-headers = "4.3.1"
-strawberry-graphql = "^0.138"
-strawberry-django-plus = "^1.28.6"
-djangorestframework = "^3.13.1"
-django-filter = "^21.1"
-drf-nested-routers = "^0.93.4"
-factory-boy = "^3.2.1"
-pytest-asyncio = "^0.18.3"
-django-storages = "^1.12.3"
-django-tinymce = "^3.4.0"
-django-reversion = "^5.0.0"
-gunicorn = "^20.1.0"
-boto3 = "^1.22.13"
-starlette = "^0.20.0"
-Shapely = "^1.8.2"
-django-modeltranslation = "^0.18.5"
-sentry-sdk = "2.21.0"
-polib = "^1.1.1"
-html-sanitizer = "^2.5.0"
-django-ses = "^3.3.0"
-django-health-check = "*"
+dependencies = [
+    "Django>=4.1.3,<5",
+    "django-environ>=0.8.1,<0.9",
+    "psycopg2>=2.9.3,<3",
+    "django-cors-headers==4.3.1",
+    "strawberry-graphql>=0.138,<0.139",
+    "strawberry-django-plus>=1.28.6,<2",
+    "djangorestframework>=3.13.1,<4",
+    "django-filter>=21.1,<22",
+    "drf-nested-routers>=0.93.4,<0.94",
+    "factory-boy>=3.2.1,<4",
+    "pytest-asyncio>=0.18.3,<0.19",
+    "django-storages>=1.12.3,<2",
+    "django-tinymce>=3.4.0,<4",
+    "django-reversion>=5.0.0,<6",
+    "gunicorn>=20.1.0,<21",
+    "boto3>=1.22.13,<2",
+    "starlette>=0.20.0,<0.21",
+    "Shapely>=1.8.2,<2",
+    "django-modeltranslation>=0.18.5,<0.19",
+    "sentry-sdk==2.21.0",
+    "polib>=1.1.1,<2",
+    "html-sanitizer>=2.5.0,<3",
+    "django-ses>=3.3.0,<4",
+    # NOTE: used directly by config/hcaptcha.py. It used to be pulled in only as a
+    # side effect of installing poetry into the image, so declare it properly.
+    "requests>=2.31.0,<3",
+    # NOTE: 4.x is an incompatible rewrite (async model, no contrib.migrations,
+    # different HEALTH_CHECK settings) - stay on the 3.x line.
+    "django-health-check>=3.24.0,<4",
+    # Backs the psutil disk/memory health checks
+    "psutil>=7.0.0,<8",
+    "banjo-utils",
+]
 
-[tool.poetry.group.dev.dependencies]
-ipython = "*"
-pytest-profiling = "*"
-pytest-ordering = "*"
-pytest-django = "*"
-pytest-icdiff = "*"
+[tool.uv.sources]
+banjo-utils = { git = "https://github.com/toggle-corp/banjo-utils", tag = "v0.2.0" }
 
-[build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
-
-# [tool.black]
-# line-length = 130
-# target-version = ['py39']
-# include = '\.pyi?$'
-# exclude = '''
-# /(
-#     \.git
-#   | \.tox
-#   | \.venv
-#   | \.db
-#   | _build
-#   | buck-out
-#   | build
-#   | dist
-#   | docs
-# )/
-# '''
-# # NOTE: Update in .pre-commit-config.yaml as well
-# extend-exclude = "^.*\\b(migrations)\\b.*$ (__pycache__|.+/+.+/+migrations/+.*)"
-
-# [tool.isort]
-# profile = "black"
-# multi_line_output = 3
-# # NOTE: Update in .pre-commit-config.yaml as well
-# skip = [
-#     "**/__pycache__",
-#     ".venv/",
-#     "legacy/",
-#     "**/migrations/*.py",
-# ]
+[dependency-groups]
+dev = [
+    "ipython",
+    "pytest-profiling",
+    "pytest-ordering",
+    "pytest-django",
+    "pytest-icdiff",
+    "coverage",
+]
