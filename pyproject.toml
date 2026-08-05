@@ -37,6 +37,11 @@ dependencies = [
     # NOTE: used directly by config/hcaptcha.py. It used to be pulled in only as a
     # side effect of installing poetry into the image, so declare it properly.
     "requests>=2.31.0,<3",
+    # NOTE: the three below are imported directly by app code but used to be picked up
+    # only as transitive dependencies, which left their versions unconstrained.
+    "asgiref>=3.8.1,<4",
+    "graphql-core>=3.2.6,<3.3",
+    "strawberry-graphql-django>=0.7.1,<0.8",
     # NOTE: 4.x is an incompatible rewrite (async model, no contrib.migrations,
     # different HEALTH_CHECK settings) - stay on the 3.x line.
     "django-health-check>=3.24.0,<4",
@@ -53,6 +58,9 @@ dev = [
     "ipython",
     "pytest-profiling",
     "pytest-ordering",
+    # Bounded: nothing else constrains pytest, and the plugins below are old enough that
+    # an unattended major bump is a real risk.
+    "pytest>=8.3.4,<10",
     "pytest-django",
     "pytest-icdiff",
     "coverage",

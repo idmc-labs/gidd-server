@@ -4,9 +4,9 @@
 # hosts, cookie domains, bucket configuration and every application secret are
 # supplied at deploy time, so this file deliberately names none of them.
 app:
-  api:
-    ingress:
-      enabled: true
+  # Drives GIDD_ENVIRONMENT, the Sentry environment tag, the session/CSRF cookie names
+  # and the resource labels. Without it everything here would claim to be PROD.
+  environment: ALPHA
 
   env:
     # Trace more aggressively than production.

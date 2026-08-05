@@ -1,7 +1,6 @@
 # Dummy values so the snapshot renders standalone: these stand in for what CICD and
 # the per-environment configuration inject. Nothing here is a real value.
 app:
-  environment: ALPHA
   image:
     name: local.example.com/idmc/gidd-server
     tag: develop.xxxxxxxx

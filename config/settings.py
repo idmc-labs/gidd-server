@@ -82,7 +82,9 @@ env = environ.Env(
     HCAPTCHA_SECRET=(str, '0x0000000000000000000000000000000000000000'),
     # Health check (/health-check/)
     HEALTH_CHECK_DISK_USAGE_MAX=(str, '80'),  # percent; empty/"none" -> disk check skipped
-    HEALTH_CHECK_MEMORY_MIN=(str, '100'),  # MB (toggles the memory check on); empty/"none" -> skipped
+    # NOTE: the number is only an on/off switch - the installed backend enforces a
+    # hardcoded ">=90% used" threshold and ignores the value. empty/"none" -> skipped.
+    HEALTH_CHECK_MEMORY_MIN=(str, '100'),
     HEALTH_CHECK_SKIP_STORAGE=(bool, False),  # true -> drop the storage round-trip check
 )
 
@@ -299,7 +301,8 @@ def _health_check_threshold(env_key):
 HEALTH_CHECK = {
     # percent; None -> disk check skipped (env HEALTH_CHECK_DISK_USAGE_MAX)
     'DISK_USAGE_MAX': _health_check_threshold('HEALTH_CHECK_DISK_USAGE_MAX'),
-    # MB toggle; None -> memory check skipped (env HEALTH_CHECK_MEMORY_MIN)
+    # On/off switch only, NOT a threshold (see the env schema above);
+    # None -> memory check skipped (env HEALTH_CHECK_MEMORY_MIN)
     'MEMORY_MIN': _health_check_threshold('HEALTH_CHECK_MEMORY_MIN'),
 }
 
@@ -341,6 +344,9 @@ LOGGING = {
     },
     'handlers': {
         **DEFAULT_LOGGING['handlers'],
+        # Django's stock console handler is gated on require_debug_true, which would
+        # silence everything in a deployed container. Dropping that filter means the
+        # `django` logger now writes INFO and above to stderr with DEBUG off too.
         'console': {
             'level': 'INFO',
             'class': 'logging.StreamHandler',
