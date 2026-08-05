@@ -2,8 +2,8 @@
 # For more info: https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
 services:
   server:
-    image: $DOCKER_IMAGE_SERVER
-    build:  !reset null
+    image: $DOCKER_IMAGE_BACKEND
+    build: !reset null
     environment:
       CI: "true"
       # https://github.com/pytest-dev/pytest/issues/7443

@@ -6,17 +6,15 @@ ROOT_DIR=$(dirname "$BASE_DIR")
 
 
 if [ "$CI" == "true" ]; then
-    pip3 install coverage
-
     set -e
     # Wait until database is ready
-    wait-for-it ${DATABASE_HOST:-db}:${DATABASE_PORT-5432}
+    ./manage.py wait_for_resources --db
 
     # To show migration logs
-    ./manage.py test -v 2 config.tests.test_fake
+    ./manage.py test -v 2 config.tests.FakeTest.test_fake
 
     # Finally run test
-    COVERAGE_PROCESS_START=`pwd`/.coveragerc COVERAGE_FILE=`pwd`/.coverage PYTHONPATH=`pwd` coverage run -m py.test --reuse-db --durations=10
+    COVERAGE_FILE=`pwd`/.coverage PYTHONPATH=`pwd` coverage run -m pytest -ra -v --reuse-db --durations=10
 
     # Collect/Generate reports
     coverage report -i

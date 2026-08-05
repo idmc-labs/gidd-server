@@ -3,8 +3,8 @@ services:
     image: postgres:14
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
-      POSTGRES_USER: ${POSTGRES_DB:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_DB:-postgres}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
     volumes:
       - postgres-data:/var/lib/postgresql/data
 
@@ -17,7 +17,8 @@ services:
     environment:  # NOTE: .env is used to fill this values
       GIDD_ENVIRONMENT: ${GIDD_ENVIRONMENT:-DEVELOPMENT}
       DEBUG: ${DEBUG:-true}
-      SECRET_KEY: ${SECRET_KEY?error}
+      # NOTE: Insecure local/CI default on purpose - real deployments inject a secret.
+      SECRET_KEY: ${SECRET_KEY:-insecure-local-development-secret-key}
       # Current DB
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
