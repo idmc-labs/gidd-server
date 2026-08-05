@@ -14,7 +14,9 @@ import sys
 import environ
 from urllib.parse import urlparse
 from pathlib import Path
+from django.utils.log import DEFAULT_LOGGING
 from django.utils.translation import gettext_lazy
+from banjo_utils.health import is_health_probe_path
 from config import sentry
 
 
@@ -28,6 +30,8 @@ APPS_DIR = os.path.join(BASE_DIR, 'apps')
 env = environ.Env(
     PYTEST_XDIST_WORKER=(str, None),
     GIDD_ENVIRONMENT=(str, 'DEVELOPMENT'),  # PROD, STAGING, DEVELOPMENT
+    # Which role this process plays (web, worker, hook, ...). Reported to Sentry.
+    APP_TYPE=(str, 'web'),
     DEBUG=(bool, False),
     SECRET_KEY=str,
     DJANGO_ALLOWED_HOST=(list, ['*']),
@@ -76,9 +80,14 @@ env = environ.Env(
     AWS_SES_SECRET_ACCESS_KEY=(str, None),
     HCAPTCHA_SITE_KEY=(str, '10000000-ffff-ffff-ffff-000000000001'),
     HCAPTCHA_SECRET=(str, '0x0000000000000000000000000000000000000000'),
+    # Health check (/health-check/)
+    HEALTH_CHECK_DISK_USAGE_MAX=(str, '80'),  # percent; empty/"none" -> disk check skipped
+    HEALTH_CHECK_MEMORY_MIN=(str, '100'),  # MB (toggles the memory check on); empty/"none" -> skipped
+    HEALTH_CHECK_SKIP_STORAGE=(bool, False),  # true -> drop the storage round-trip check
 )
 
 GIDD_ENVIRONMENT = env('GIDD_ENVIRONMENT')
+APP_TYPE = env('APP_TYPE')
 APP_DOMAIN = env('APP_DOMAIN')
 
 # SECURITY WARNING: keep the secret key used in production secret!
@@ -135,15 +144,25 @@ INSTALLED_APPS = [
     'tinymce',
     'storages',
     'reversion',
+    'banjo_utils',
     # External - Health-check
     'health_check',  # required
     'health_check.db',  # stock Django health checkers
     'health_check.cache',
-    'health_check.storage',
-    'health_check.contrib.migrations',
+    'health_check.contrib.psutil',  # disk + memory
+    # NOTE: no redis/rabbitmq plugin - this project has neither. health_check.storage is
+    # appended conditionally below (HEALTH_CHECK_SKIP_STORAGE).
 ] + LOCAL_APPS
 
+# The storage check round-trips a file through the default storage backend. Set
+# HEALTH_CHECK_SKIP_STORAGE=true to omit it where that round-trip is undesirable.
+if not env('HEALTH_CHECK_SKIP_STORAGE'):
+    INSTALLED_APPS.append('health_check.storage')
+
 MIDDLEWARE = [
+    # banjo_utils HealthProbeMiddleware serves pod-local /healthz/live/ and
+    # /healthz/ready/ (bypassing ALLOWED_HOSTS); keep it first.
+    'banjo_utils.health.HealthProbeMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -260,6 +279,90 @@ else:
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+# Pod-local probe endpoints served by banjo_utils.health.HealthProbeMiddleware.
+# These are for the orchestrator only - /health-check/ below is the endpoint external
+# monitoring should poll.
+BANJO_HEALTH_PROBE_LIVE_URL = '/healthz/live/'
+BANJO_HEALTH_PROBE_READY_URL = '/healthz/ready/'
+
+# django-health-check (/health-check/)
+HEALTHCHECK_CACHE_KEY = 'app_healthcheck_key'
+
+
+def _health_check_threshold(env_key):
+    # Empty / "none" disables the corresponding psutil check (the plugin isn't registered);
+    # any other value is the numeric threshold. Lets each environment toggle it via env alone.
+    raw = env(env_key).strip()
+    return None if raw.lower() in ('', 'none') else int(raw)
+
+
+HEALTH_CHECK = {
+    # percent; None -> disk check skipped (env HEALTH_CHECK_DISK_USAGE_MAX)
+    'DISK_USAGE_MAX': _health_check_threshold('HEALTH_CHECK_DISK_USAGE_MAX'),
+    # MB toggle; None -> memory check skipped (env HEALTH_CHECK_MEMORY_MIN)
+    'MEMORY_MIN': _health_check_threshold('HEALTH_CHECK_MEMORY_MIN'),
+}
+
+
+def skip_health_probe_logs(record):
+    """Drop *successful* request-line log records for the probe paths (/healthz/*).
+
+    The orchestrator hits liveness/readiness every few seconds; without this the
+    request-line logger is swamped by probe traffic. Reads the path and status from
+    ``gunicorn.access`` (dict args, keys ``U``/``s``) or ``django.server`` (the
+    ``"GET /path HTTP/1.1"`` request line + status code) records.
+
+    Only 2xx probe hits are dropped, so genuine probe failures stay visible.
+    """
+    args = record.args
+    path = ''
+    status = ''
+    if isinstance(args, dict):  # gunicorn.access
+        path = args.get('U') or ''
+        status = str(args.get('s', ''))
+    elif isinstance(args, (tuple, list)) and args:  # django.server request line
+        request_line = str(args[0]).strip('"').split(' ')
+        if len(request_line) >= 2:
+            path = request_line[1]
+        if len(args) >= 2:
+            status = str(args[1])
+    is_probe_ok = is_health_probe_path(path) and status.startswith('2')
+    return not is_probe_ok
+
+
+LOGGING = {
+    **DEFAULT_LOGGING,
+    'filters': {
+        **DEFAULT_LOGGING['filters'],
+        'skip_health_probes': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': skip_health_probe_logs,
+        },
+    },
+    'handlers': {
+        **DEFAULT_LOGGING['handlers'],
+        'console': {
+            'level': 'INFO',
+            'class': 'logging.StreamHandler',
+        },
+        # runserver request-line logger: drop probe spam
+        'django.server': {
+            **DEFAULT_LOGGING['handlers']['django.server'],
+            'filters': ['skip_health_probes'],
+        },
+    },
+    'loggers': {
+        **DEFAULT_LOGGING['loggers'],
+        # gunicorn access log (only emitted when --access-logfile is set): drop probe spam
+        'gunicorn.access': {
+            'handlers': ['console'],
+            'level': 'INFO',
+            'propagate': False,
+            'filters': ['skip_health_probes'],
+        },
+    },
+}
+
 GIDD_TRUSTED_ORIGINS = [
     # Localhost
     "http://localhost:3081",
@@ -374,7 +477,7 @@ if SENTRY_DSN:
         },
     }
     sentry.init_sentry(
-        app_type='web',
+        app_type=APP_TYPE,
         **SENTRY_CONFIG,
     )
     SENTRY_ENABLED = True
