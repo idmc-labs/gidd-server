@@ -304,6 +304,15 @@ HEALTH_CHECK = {
     # On/off switch only, NOT a threshold (see the env schema above);
     # None -> memory check skipped (env HEALTH_CHECK_MEMORY_MIN)
     'MEMORY_MIN': _health_check_threshold('HEALTH_CHECK_MEMORY_MIN'),
+    # Both psutil checks raise a *warning*, and this defaults to True, which would turn
+    # every one of them into a failed response. Both metrics are node-level rather than
+    # app-level - disk_usage("/") measures the container's overlay root, i.e. the node's
+    # ephemeral disk, and virtual_memory() reads host-wide /proc/meminfo rather than the
+    # cgroup limit - so a merely busy node would make this endpoint report failure on
+    # every pod at once. 80% is below the kubelet's own 85% image-GC threshold, so that
+    # would fire on a normally-operating node. Warnings still show up in the response
+    # body; only a real dependency failure returns 500.
+    'WARNINGS_AS_ERRORS': False,
 }
 
 
