@@ -23,7 +23,9 @@ dependencies = [
     "django-storages>=1.12.3,<2",
     "django-tinymce>=3.4.0,<4",
     "django-reversion>=5.0.0,<6",
-    "gunicorn>=20.1.0,<21",
+    # NOTE: 20.x is not installable here - it imports pkg_resources at startup, which
+    # current setuptools no longer ships. 21+ dropped that import.
+    "gunicorn>=23.0.0,<24",
     "boto3>=1.22.13,<2",
     "starlette>=0.20.0,<0.21",
     "Shapely>=1.8.2,<2",
