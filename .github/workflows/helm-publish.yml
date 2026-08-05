@@ -1,0 +1,37 @@
+name: Publish
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - develop
+      - project/*
+    tags:
+      - "v*.*.*"
+
+jobs:
+  _:
+    permissions:
+      # The release job creates a GitHub Release on tag pushes, which needs write.
+      # A reusable workflow can never exceed the caller's grant.
+      contents: write
+      packages: write
+      pull-requests: read
+    uses: toggle-corp/banjo-action/.github/workflows/pipeline.yml@v0.2.0
+    with:
+      # Job: Pre-commit
+      # psycopg2 builds from source; libpq-dev provides pg_config on the runner.
+      pre_commit__apt_packages: "libpq-dev"
+      # Job: Docker
+      docker__wait_cmd: "./manage.py wait_for_resources --db"
+      docker__migration_dummy_test: "config.tests.FakeTest"
+      docker__run_graphql_check: true
+      docker__compose_file: "docker-compose.yml:./.github/docker-compose.yml"
+      docker__compose_service_name: "server"
+      docker__compose_test_cmd: "/code/scripts/run_test.sh"
+      # Job: Helm
+      helm__chart_directory: "./helm"
+      # -- Publish
+      docker__push: true
+      helm__push: true
+      github_release__create: ${{ github.ref_type == 'tag' }}
