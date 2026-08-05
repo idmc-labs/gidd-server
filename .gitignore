@@ -34,3 +34,6 @@ docker-compose.override.yml
 
 # CI schema/artifact share dir
 ci-share/
+
+# Fetched helm chart dependencies (Chart.lock is committed instead)
+helm/charts/

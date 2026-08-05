@@ -1,0 +1,17 @@
+# Alpha environment overlay.
+#
+# Only structural differences from the base values belong here. Per-environment
+# hosts, cookie domains, bucket configuration and every application secret are
+# supplied at deploy time, so this file deliberately names none of them.
+app:
+  api:
+    ingress:
+      enabled: true
+
+  env:
+    # Trace more aggressively than production.
+    SENTRY_SAMPLE_RATE: "0.8"
+
+  # Supplied at deploy time. See config/settings.py for the full list; SECRET_KEY and
+  # the POSTGRES_* connection values are the ones the app cannot start without.
+  secrets: {}
