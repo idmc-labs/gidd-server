@@ -1,0 +1,60 @@
+app:
+  environment: PROD
+  # Short project name. Keeps generated resource names well inside the k8s
+  # length limits instead of using the <release>-<chart> default.
+  fullnameOverride: "gidd"
+  # config/settings.py reads APP_TYPE and reports it to Sentry. Naming the variable
+  # here lets the chart set the right role per workload (web / hook) instead of every
+  # pod claiming to be a web server.
+  appTypeEnvName: "APP_TYPE"
+
+  # Global Image
+  image:
+    name: SET-BY-CICD-IMAGE
+    tag: SET-BY-CICD-TAG
+    imagePullPolicy: IfNotPresent
+
+  api:
+    enabled: true
+    # gunicorn binds 0.0.0.0:7000 in scripts/run_prod.sh
+    containerPort: 7000
+    command: ["/code/scripts/run_prod.sh"]
+    probes:
+      enabled: true
+    ingress:
+      enabled: true
+      # Left unset on purpose - the deployment picks the ingress class.
+      className:
+      host:
+    resources:
+      requests:
+        cpu: "0.1"
+        memory: 512Mi
+      limits:
+        memory: 1Gi
+
+  # No Celery in this project: nothing to run a queue worker or a beat scheduler for.
+  worker:
+    enabled: false
+
+  hooks:
+    enabled: true
+    jobs:
+      # NOTE: Make sure keys are lowercase.
+      # db-migrate and collect-static inherit the chart defaults verbatim
+      # (`manage.py migrate` / `collectstatic --noinput`). Only the connectivity
+      # gate needs the flags for this project spelled out.
+      wait-for-resources:
+        command: ["./manage.py", "wait_for_resources", "--db"]
+
+  # NOTE: Check config/settings.py for all available options. Anything
+  # deployment-specific (hosts, cookie domains, bucket names, credentials) is
+  # supplied per environment, not here.
+  env:
+    GIDD_ENVIRONMENT: "{{ $.Values.environment }}"
+    DEBUG: "false"
+    # A pod filesystem is ephemeral, so object storage is the only durable place for
+    # uploaded media. Keep this on and supply the bucket configuration per environment.
+    ENABLE_AWS_BUCKET: "true"
+    # AWS_STORAGE_BUCKET_NAME: supplied per environment
+    SENTRY_SAMPLE_RATE: "0.2"

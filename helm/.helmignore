@@ -1,0 +1,11 @@
+# Snapshot-test scaffolding — not part of the published chart.
+tests/
+tests.yaml
+snapshots/
+update-snapshots.sh
+
+.git/
+.gitignore
+*.tmp
+*.bak
+*.swp

@@ -29,3 +29,11 @@ celerybeat-schedule
 coverage.xml
 htmlcov
 sitecus
+# Local-only compose overrides (host port shifts etc.)
+docker-compose.override.yml
+
+# CI schema/artifact share dir
+ci-share/
+
+# Fetched helm chart dependencies (Chart.lock is committed instead)
+helm/charts/

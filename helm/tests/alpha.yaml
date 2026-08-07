@@ -1,0 +1,30 @@
+# Dummy values so the snapshot renders standalone: these stand in for what CICD and
+# the per-environment configuration inject. Nothing here is a real value.
+app:
+  image:
+    name: local.example.com/idmc/gidd-server
+    tag: develop.xxxxxxxx
+
+  api:
+    ingress:
+      host: gidd-api.idmc.local.example.com
+
+  env:
+    APP_DOMAIN: "https://gidd-api.idmc.local.example.com"
+    DJANGO_ALLOWED_HOST: "gidd-api.idmc.local.example.com"
+    ADDITIONAL_TRUSTED_ORIGINS: "https://gidd.idmc.local.example.com"
+    SESSION_COOKIE_DOMAIN: ".idmc.local.example.com"
+    CSRF_COOKIE_DOMAIN: ".idmc.local.example.com"
+    AWS_STORAGE_BUCKET_NAME: gidd-example-bucket
+
+  secrets:
+    SECRET_KEY: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    POSTGRES_HOST: gidd-example-pg
+    POSTGRES_PORT: "5432"
+    POSTGRES_DB: gidd
+    POSTGRES_USER: gidd
+    POSTGRES_PASSWORD: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    AWS_S3_ACCESS_KEY_ID: XXXXXXXXXXXXXXXXXXXX
+    AWS_S3_SECRET_ACCESS_KEY: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+    SENTRY_DSN: https://xyz@sentry.local.example.com/1
+    HCAPTCHA_SECRET: XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX

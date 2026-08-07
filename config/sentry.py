@@ -1,5 +1,6 @@
 import os
 import sentry_sdk
+from banjo_utils.health import make_sentry_traces_sampler_with_health_probe_ignore
 from django.conf import settings
 from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.logging import ignore_logger
@@ -24,7 +25,10 @@ def init_sentry(app_type, tags={}, **config):
     ]
     sentry_sdk.init(
         **config,
-        traces_sample_rate=settings.SENTRY_SAMPLE_RATE,
+        # Keep the orchestrator's /healthz/* probe traffic out of tracing
+        traces_sampler=make_sentry_traces_sampler_with_health_probe_ignore(
+            settings.SENTRY_SAMPLE_RATE,
+        ),
         ignore_errors=IGNORED_ERRORS,
         integrations=integrations,
     )

@@ -1,86 +1,25 @@
 name: CI
 
 on:
-  workflow_call:
   pull_request:
-  push:
-    branches:
-      - develop
-
-env:
-  COMPOSE_FILE: docker-compose.yml:gh-docker-compose.yml
-  # FIXME: Remove me after docker compose skips this error with value in gh-docker-compose.yml https://github.com/docker/compose/issues/11925
-  SECRET_KEY: "XXXXXXXXXXXXXXXXXXXXXXXXXX"
 
 jobs:
-  pre_commit_checks:
-    name: Pre-Commit checks
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@main
-      - name: Install poetry
-        run: pipx install poetry
-      - uses: actions/setup-python@main
-        with:
-          python-version: '3.10'
-          cache: 'poetry'
-      - run: poetry install --no-root
-      - uses: pre-commit/action@main
-
-  test:
-    name: Checks & Test
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@main
-
-      - name: 🐳 Set up Docker Buildx
-        id: buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: 🐳 Build image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: Dockerfile
-          push: false
-          load: true
-          tags: idmc-labs/gidd-server:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-
-      - name: Docker config setup & Pull docker images
-        env:
-          DOCKER_IMAGE_SERVER: idmc-labs/gidd-server:latest
-        run: |
-          touch .env
-          docker compose run --rm server ls
-
-      - name: 🕮 Validate if there are no pending django migrations.
-        env:
-          DOCKER_IMAGE_SERVER: idmc-labs/gidd-server:latest
-        run: |
-          docker compose run --rm server python3 manage.py makemigrations --check --dry-run || {
-            echo 'There are some changes to be reflected in the migration. Make sure to run makemigrations';
-            exit 1;
-          }
-
-        # - name: 🕮 Validate SentryMonitor config
-        #   run: |
-        #     docker compose run --rm server ./manage.py cron_job_monitor --validate-only || {
-        #       echo 'There are some changes to be reflected in the SentryMonitor. Make sure to update SentryMonitor';
-        #       exit 1;
-        #     }
-
-      - name: Run django migrations
-        env:
-          DOCKER_IMAGE_SERVER: idmc-labs/gidd-server:latest
-        run: |
-          docker compose run --rm server ./manage.py test --keepdb -v 2 config.tests.FakeTest.test_fake
-
-      - name: 🤞 Run Test 🧪
-        env:
-          DOCKER_IMAGE_SERVER: idmc-labs/gidd-server:latest
-        run: |
-          docker compose run --rm server pytest -ra --reuse-db -v --durations=10
+  _:
+    uses: toggle-corp/banjo-action/.github/workflows/pipeline.yml@v0.2.0
+    permissions:
+      contents: read
+      packages: write
+      pull-requests: read
+    with:
+      # Job: Pre-commit
+      # psycopg2 builds from source; libpq-dev provides pg_config on the runner.
+      pre_commit__apt_packages: "libpq-dev"
+      # Job: Docker
+      docker__wait_cmd: "./manage.py wait_for_resources --db"
+      docker__migration_dummy_test: "config.tests.FakeTest"
+      docker__run_graphql_check: true
+      docker__compose_file: "docker-compose.yml:./.github/docker-compose.yml"
+      docker__compose_service_name: "server"
+      docker__compose_test_cmd: "/code/scripts/run_test.sh"
+      # Job: Helm
+      helm__chart_directory: "./helm"
