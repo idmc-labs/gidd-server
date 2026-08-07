@@ -34,11 +34,11 @@ dependencies = [
     "polib>=1.1.1,<2",
     "html-sanitizer>=2.5.0,<3",
     "django-ses>=3.3.0,<4",
-    # NOTE: used directly by config/hcaptcha.py. It used to be pulled in only as a
-    # side effect of installing poetry into the image, so declare it properly.
+    # NOTE: imported directly by config/hcaptcha.py, so it has to be declared here -
+    # nothing else in this list pulls it in.
     "requests>=2.31.0,<3",
-    # NOTE: the three below are imported directly by app code but used to be picked up
-    # only as transitive dependencies, which left their versions unconstrained.
+    # NOTE: the three below are imported directly by app code. Declared explicitly so
+    # their versions are constrained rather than left to whatever pulls them in.
     "asgiref>=3.8.1,<4",
     "graphql-core>=3.2.6,<3.3",
     "strawberry-graphql-django>=0.7.1,<0.8",

@@ -18,7 +18,7 @@ function release_custom_hook {
 }
 
 export -f release_custom_hook
-# Changelog history starts here - the repo had no release automation before this.
+# Changelog generation starts from this commit; nothing before it was ever released.
 export START_COMMIT=83586c955f46898a578e6fb3e10920dbc9b496a0
 export RELEASE_CUSTOM_HOOK=release_custom_hook
 export REPO_NAME=idmc-labs/gidd-server

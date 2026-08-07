@@ -353,9 +353,9 @@ LOGGING = {
     },
     'handlers': {
         **DEFAULT_LOGGING['handlers'],
-        # Django's stock console handler is gated on require_debug_true, which would
-        # silence everything in a deployed container. Dropping that filter means the
-        # `django` logger now writes INFO and above to stderr with DEBUG off too.
+        # Overrides Django's stock console handler, which is gated on
+        # require_debug_true and so logs nothing in a deployed container. Without that
+        # filter the `django` logger writes INFO and above to stderr with DEBUG off too.
         'console': {
             'level': 'INFO',
             'class': 'logging.StreamHandler',
